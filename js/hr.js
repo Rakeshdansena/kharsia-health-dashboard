@@ -242,7 +242,8 @@
       card.className = 'card';
       card.innerHTML = '<div class="card-icon">👥</div><h3>Human Resource</h3><p>Employee List · Facility Wise · Designation Wise Summary</p>';
       card.addEventListener('click', openHR);
-      cards.appendChild(card);
+      // Keep the HR entry prominent in the dashboard's right-side content area.
+      cards.prepend(card);
     }
     return true;
   }
@@ -252,6 +253,8 @@
     const style = document.createElement('style');
     style.id = 'hr-module-styles';
     style.textContent = `
+      #hrDashboardCard{border:1px solid rgba(13,148,136,.28)!important;background:linear-gradient(135deg,#ffffff 0%,#effcf9 58%,#e0f2fe 100%)!important;box-shadow:0 8px 22px rgba(15,118,110,.12),inset 0 1px 0 #fff!important;}
+      #hrDashboardCard .card-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#0f766e,#0e7490);color:#fff;box-shadow:0 7px 16px rgba(15,118,110,.22);}
       #hrModule{padding:2px 0 28px;color:#172b3c}
       .hr-head{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(120deg,#fff,#edf8f8);border:1px solid #d7e7ee;border-radius:16px;padding:20px;margin-bottom:12px}
       .hr-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#0f766e}.hr-head h2{font-size:24px;margin:5px 0;color:#12334b}.hr-head p,.hr-list-head p{font-size:12px;color:#64748b}
