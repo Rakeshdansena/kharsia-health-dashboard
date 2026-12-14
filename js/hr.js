@@ -5,7 +5,7 @@
   'use strict';
   const HR_SHEET_ID = '16pTrmZQgc5S6-wTaa6_cKydJDHBr7d1juIdWozBqN5I';
   const HR_GID = '0';
-  const HR_REFRESH_MS = 5 * 60 * 1000;
+  const HR_REFRESH_MS = 30 * 1000; // Near-live sync: check Google Sheet every 30 seconds
   const HR_HEADERS = [
     'Sn', 'Officer/Employee Name', 'Post', 'Posting Facility Type',
     'Posting Place', 'Mobile No', 'Job Type', 'Remarks'
@@ -103,6 +103,8 @@
     const posts = uniqueOptions('Post');
     const places = uniqueOptions('Posting Place');
     const jobs = uniqueOptions('Job Type');
+    const cardMeta = document.querySelector('#hrDashboardCard p');
+    if (cardMeta) cardMeta.textContent = 'कुल कर्मचारी: ' + hrRows.length + ' · Google Sheet से Auto Sync';
     root.innerHTML = `
       <div class="hr-head">
         <div><div class="hr-eyebrow">BLOCK KHARSIA · HUMAN RESOURCE</div><h2>👥 Human Resource Management</h2>
@@ -296,9 +298,9 @@
     }
     if (!window.__hrAutoRefreshStarted) {
       window.__hrAutoRefreshStarted = true;
-      setInterval(() => {
-        if (document.getElementById('hrModule')?.classList.contains('active')) load();
-      }, HR_REFRESH_MS);
+      // Sync in the background as well, so dashboard summary and HR list stay current.
+      load();
+      setInterval(() => load(), HR_REFRESH_MS);
     }
     // Dashboard's existing Google Charts callback builds its menu asynchronously.
     const original = window.createMenu;
