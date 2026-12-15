@@ -96,9 +96,8 @@
     const root = document.getElementById('hrModule');
     if (!root) return;
     const regular = hrRows.filter(r => /regular|नियमित/i.test(r['Job Type'])).length;
-    const contractual = hrRows.filter(r => /contract|संविदा|कॉन्ट्रैक्ट/i.test(r['Job Type'])).length;
     const nhm = hrRows.filter(r => /(^|\\b)nhm(\\b|$)/i.test(clean(r['Job Type']))).length;
-    const jsd = hrRows.filter(r => /(^|\\b)jsd(\\b|$)/i.test(clean(r['Job Type']))).length;
+    const jds = hrRows.filter(r => /(^|\\b)jds(\\b|$)/i.test(clean(r['Job Type']))).length;
     const bond = hrRows.filter(r => /(^|\\b)bond(\\b|$)/i.test(clean(r['Job Type']))).length;
     const facilities = countBy('Posting Place');
     const designations = countBy('Post');
@@ -120,7 +119,7 @@
         <div class="hr-kpi"><span>Total Employees</span><strong>${hrRows.length}</strong></div>
         <div class="hr-kpi"><span>Regular Employees</span><strong>${regular}</strong></div>
         <div class="hr-kpi hr-kpi-nhm"><span>NHM Employees</span><strong>${nhm}</strong></div>
-        <div class="hr-kpi hr-kpi-jsd"><span>JSD Employees</span><strong>${jsd}</strong></div>
+        <div class="hr-kpi hr-kpi-jsd"><span>JDS Employees</span><strong>${jds}</strong></div>
         <div class="hr-kpi hr-kpi-bond"><span>BOND Employees</span><strong>${bond}</strong></div>
         <div class="hr-kpi"><span>Total Facilities</span><strong>${facilities.length}</strong></div>
         <div class="hr-kpi"><span>Total Designations</span><strong>${designations.length}</strong></div>
