@@ -119,7 +119,6 @@
       <div class="hr-kpis">
         <div class="hr-kpi"><span>Total Employees</span><strong>${hrRows.length}</strong></div>
         <div class="hr-kpi"><span>Regular Employees</span><strong>${regular}</strong></div>
-        <div class="hr-kpi"><span>Contractual Employees</span><strong>${contractual}</strong></div>
         <div class="hr-kpi hr-kpi-nhm"><span>NHM Employees</span><strong>${nhm}</strong></div>
         <div class="hr-kpi hr-kpi-jsd"><span>JSD Employees</span><strong>${jsd}</strong></div>
         <div class="hr-kpi hr-kpi-bond"><span>BOND Employees</span><strong>${bond}</strong></div>
