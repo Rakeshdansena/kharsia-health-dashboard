@@ -95,8 +95,11 @@
   function render() {
     const root = document.getElementById('hrModule');
     if (!root) return;
-    const regular = hrRows.filter(r => key(r['Job Type']).includes('regular')).length;
+    const regular = hrRows.filter(r => /regular|नियमित/i.test(r['Job Type'])).length;
     const contractual = hrRows.filter(r => /contract|संविदा|कॉन्ट्रैक्ट/i.test(r['Job Type'])).length;
+    const nhm = hrRows.filter(r => /(^|\\b)nhm(\\b|$)/i.test(clean(r['Job Type']))).length;
+    const jsd = hrRows.filter(r => /(^|\\b)jsd(\\b|$)/i.test(clean(r['Job Type']))).length;
+    const bond = hrRows.filter(r => /(^|\\b)bond(\\b|$)/i.test(clean(r['Job Type']))).length;
     const facilities = countBy('Posting Place');
     const designations = countBy('Post');
     const facilityType = uniqueOptions('Posting Facility Type');
@@ -117,6 +120,9 @@
         <div class="hr-kpi"><span>Total Employees</span><strong>${hrRows.length}</strong></div>
         <div class="hr-kpi"><span>Regular Employees</span><strong>${regular}</strong></div>
         <div class="hr-kpi"><span>Contractual Employees</span><strong>${contractual}</strong></div>
+        <div class="hr-kpi hr-kpi-nhm"><span>NHM Employees</span><strong>${nhm}</strong></div>
+        <div class="hr-kpi hr-kpi-jsd"><span>JSD Employees</span><strong>${jsd}</strong></div>
+        <div class="hr-kpi hr-kpi-bond"><span>BOND Employees</span><strong>${bond}</strong></div>
         <div class="hr-kpi"><span>Total Facilities</span><strong>${facilities.length}</strong></div>
         <div class="hr-kpi"><span>Total Designations</span><strong>${designations.length}</strong></div>
       </div>
@@ -263,6 +269,7 @@
       .hr-head-actions{display:flex;gap:7px;flex-wrap:wrap}.hr-btn{border:0;border-radius:8px;background:#0f766e;color:#fff;padding:9px 12px;font-weight:700;cursor:pointer}.hr-excel{background:#15803d}.hr-print{background:#334155}
       .hr-updated{font-size:12px;color:#64748b;padding:8px 2px}.hr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0 16px}
       .hr-kpi{background:#fff;border:1px solid #dce7ef;border-radius:12px;padding:14px;box-shadow:0 3px 10px rgba(15,40,60,.04)}.hr-kpi span{display:block;font-size:11px;color:#64748b}.hr-kpi strong{display:block;font-size:25px;color:#0f766e;margin-top:5px}
+      .hr-kpi-nhm{border-top:3px solid #2563eb}.hr-kpi-jsd{border-top:3px solid #d97706}.hr-kpi-bond{border-top:3px solid #7c3aed}
       .hr-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.hr-summary-panel,.hr-list-panel{background:#fff;border:1px solid #dce7ef;border-radius:14px;padding:15px;box-shadow:0 3px 12px rgba(15,40,60,.04);min-width:0}.hr-summary-panel h3,.hr-list-head h3{font-size:16px;color:#173b56;margin-bottom:10px}
       .hr-summary-scroll,.hr-table-wrap{overflow:auto;max-width:100%}.hr-table{border-collapse:collapse;width:100%;min-width:850px;background:#fff}.hr-table th{background:#0f536f;color:#fff;font-size:12px;padding:10px 8px;white-space:nowrap}.hr-table td{border:1px solid #e2e8f0;padding:8px;font-size:12px}.hr-table tbody tr:nth-child(even){background:#f7fafc}.hr-small-table{min-width:0}.hr-small-table th,.hr-small-table td{padding:8px}.hr-number{text-align:center;font-weight:800}.hr-total{background:#eaf5f4!important;font-weight:800}
       .hr-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.hr-list-head input,.hr-filters select{border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;background:#fff;min-width:150px}.hr-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hr-filters select{flex:1}.hr-count{font-size:12px;color:#64748b;padding-top:10px}
