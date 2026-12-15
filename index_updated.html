@@ -1022,18 +1022,71 @@ body{
 @media(max-width:640px){.pptx-program-grid{grid-template-columns:1fr}}
 </style>
 
-<style>body{visibility:hidden!important}</style>
+<style>
+body{visibility:hidden!important}
+#khAuthGate{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 15% 15%,rgba(45,212,191,.22),transparent 35%),linear-gradient(135deg,#071b2e,#0b4564 55%,#0f766e);font-family:Arial,"Noto Sans",sans-serif}
+#khAuthGate *{box-sizing:border-box}
+.kh-auth-card{width:min(100%,470px);padding:28px;border:1px solid rgba(255,255,255,.26);border-radius:24px;background:rgba(255,255,255,.95);box-shadow:0 25px 70px rgba(0,0,0,.35);backdrop-filter:blur(18px)}
+.kh-auth-brand{text-align:center;color:#075985;font-size:24px;font-weight:900;margin-bottom:5px}
+.kh-auth-sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:22px}
+.kh-auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+.kh-auth-tabs button,.kh-auth-btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;cursor:pointer}
+.kh-auth-tabs button{flex:1;background:#e2e8f0;color:#334155}
+.kh-auth-tabs button.active{background:#075985;color:#fff}
+.kh-auth-label{display:block;font-size:13px;font-weight:800;color:#334155;margin:12px 0 6px}
+.kh-auth-input{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
+.kh-auth-btn{width:100%;margin-top:16px;background:linear-gradient(135deg,#075985,#0f766e);color:#fff;font-size:15px}
+.kh-auth-message{margin-top:12px;padding:10px 12px;border-radius:9px;background:#eff6ff;color:#075985;font-size:13px;display:none;white-space:pre-wrap}
+.kh-auth-message.error{display:block;background:#fee2e2;color:#991b1b}
+.kh-auth-message.ok{display:block;background:#dcfce7;color:#166534}
+#khAdminPanel{display:none;position:fixed;inset:0;z-index:1000000;overflow:auto;padding:24px;background:linear-gradient(135deg,#eef6fb,#e5f5f2)}
+.kh-admin-wrap{max-width:900px;margin:0 auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 12px 40px rgba(15,45,75,.16)}
+.kh-admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:14px}
+.kh-admin-head h2{margin:0;color:#075985}
+.kh-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.kh-admin-actions button,.kh-admin-save{border:0;border-radius:9px;padding:10px 13px;font-weight:800;cursor:pointer}
+.kh-admin-logout{background:#fee2e2;color:#991b1b}
+.kh-admin-open{background:#075985;color:#fff}
+.kh-admin-form{display:grid;grid-template-columns:1.2fr 1fr auto;gap:10px;align-items:end;margin:18px 0;padding:15px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:13px}
+.kh-admin-form label{display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:5px}
+.kh-admin-form input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px}
+.kh-admin-save{background:#0f766e;color:#fff}
+.kh-admin-table-wrap{overflow:auto}
+.kh-admin-table{width:100%;border-collapse:collapse;min-width:500px}
+.kh-admin-table th,.kh-admin-table td{border:1px solid #e2e8f0;padding:10px;text-align:left}
+.kh-admin-table th{background:#075985;color:#fff}
+.kh-admin-table button{border:0;border-radius:8px;padding:7px 10px;font-weight:800;cursor:pointer}
+.kh-admin-table .on{background:#dcfce7;color:#166534}.kh-admin-table .off{background:#fee2e2;color:#991b1b}
+@media(max-width:650px){.kh-auth-card{padding:22px}.kh-admin-form{grid-template-columns:1fr}#khAdminPanel{padding:10px}.kh-admin-wrap{padding:14px}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(async function protectDashboard(){
- try{
-  const client=window.supabase.createClient("https://txxqhwmtggbhkajdjdpw.supabase.co","sb_publishable_UenFJJj5-uLNmgpJ5Ffbtg_SLJKfLEu");
-  const {data,error:sessionError}=await client.auth.getSession();
-  if(sessionError||!data.session){location.replace("login.html");return}
-  const {data:access,error}=await client.from("dashboard_access").select("approved").eq("user_id",data.session.user.id).maybeSingle();
-  if(error||!access||access.approved!==true){await client.auth.signOut();location.replace("login.html");return}
+(function(){
+ const SUPABASE_URL="https://txxqhwmtggbhkajdjdpw.supabase.co";
+ const SUPABASE_KEY="sb_publishable_UenFJJj5-uLNmgpJ5Ffbtg_SLJKfLEu";
+ const FUNCTION_URL=SUPABASE_URL+"/functions/v1/kharsia-auth";
+ let client=null,adminToken="";
+ function message(id,text,type){const el=document.getElementById(id);if(!el)return;el.textContent=text;el.className="kh-auth-message "+(type||"");el.style.display="block"}
+ function gateHtml(){return '<div id="khAuthGate"><div class="kh-auth-card"><div class="kh-auth-brand">🏥 Kharsia Health Dashboard</div><div class="kh-auth-sub">Block Kharsia · District Raigarh · Chhattisgarh</div><div class="kh-auth-tabs"><button id="khViewerTab" class="active" type="button">Viewer Login</button><button id="khAdminTab" type="button">Admin Login</button></div><div id="khViewerForm"><label class="kh-auth-label" for="khDesignation">Designation चुनें</label><select id="khDesignation" class="kh-auth-input"><option value="">Designation लोड हो रहा है...</option></select><label class="kh-auth-label" for="khViewerPassword">Password</label><input id="khViewerPassword" class="kh-auth-input" type="password" autocomplete="current-password" placeholder="अपना Password दर्ज करें"><button id="khViewerLogin" class="kh-auth-btn" type="button">Login करें</button><div id="khViewerMessage" class="kh-auth-message"></div></div><div id="khAdminForm" style="display:none"><label class="kh-auth-label" for="khAdminEmail">Admin Email</label><input id="khAdminEmail" class="kh-auth-input" type="email" autocomplete="username" placeholder="Admin Email"><label class="kh-auth-label" for="khAdminPassword">Password</label><input id="khAdminPassword" class="kh-auth-input" type="password" autocomplete="current-password" placeholder="Admin Password"><button id="khAdminLogin" class="kh-auth-btn" type="button">Admin Login</button><div id="khAdminMessage" class="kh-auth-message"></div></div></div></div><div id="khAdminPanel"><div class="kh-admin-wrap"><div class="kh-admin-head"><h2>🔐 Admin Controller</h2><div class="kh-admin-actions"><button class="kh-admin-open" id="khAdminContinue">Dashboard खोलें</button><button class="kh-admin-logout" id="khAdminLogout">Logout</button></div></div><p style="color:#64748b;margin:12px 0">Designation का Password बनाएं या Reset करें। एक Designation का Password उस Designation के सभी उपयोगकर्ता साझा करेंगे।</p><div class="kh-admin-form"><div><label>Designation</label><input id="khNewDesignation" maxlength="100" placeholder="जैसे Medical Officer"></div><div><label>नया Password (कम से कम 10 अक्षर)</label><input id="khNewPassword" type="password" autocomplete="new-password" placeholder="नया Password"></div><button class="kh-admin-save" id="khSaveDesignation">Save / Reset</button></div><div id="khAdminStatus" class="kh-auth-message" style="display:block"></div><div class="kh-admin-table-wrap"><table class="kh-admin-table"><thead><tr><th>Designation</th><th>Status</th><th>Action</th></tr></thead><tbody id="khDesignationRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div></div></div>'}
+ function showGate(){document.getElementById("khAdminPanel")?.style.setProperty("display","none");document.getElementById("khAuthGate")?.style.setProperty("display","flex")}
+ function showDashboard(){document.getElementById("khAuthGate")?.remove();document.getElementById("khAdminPanel")?.style.setProperty("display","none");document.body.style.setProperty("visibility","visible","important")}
+ async function callFunction(body,token){const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};if(token)headers.Authorization="Bearer "+token;const res=await fetch(FUNCTION_URL,{method:"POST",headers,body:JSON.stringify(body)});const data=await res.json().catch(()=>({error:"Invalid server response"}));if(!res.ok)throw new Error(data.error||("Request failed: "+res.status));return data}
+ async function loadDesignations(){try{const data=await callFunction({action:"list_designations"});const sel=document.getElementById("khDesignation");sel.innerHTML='<option value="">-- Designation चुनें --</option>';(data.designations||[]).forEach(name=>{const op=document.createElement("option");op.value=name;op.textContent=name;sel.appendChild(op)});if(!data.designations?.length)sel.innerHTML='<option value="">अभी कोई Designation उपलब्ध नहीं है</option>'}catch(e){message("khViewerMessage","Designation सूची लोड नहीं हुई: "+e.message,"error")}}
+ async function loadAdminRows(){const data=await callFunction({action:"admin_list"},adminToken);const body=document.getElementById("khDesignationRows");body.innerHTML="";(data.designations||[]).forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=item.designation;const status=document.createElement("td");status.textContent=item.is_active?"चालू":"बंद";const action=document.createElement("td");const btn=document.createElement("button");btn.className=item.is_active?"off":"on";btn.textContent=item.is_active?"बंद करें":"चालू करें";btn.onclick=async()=>{try{await callFunction({action:"admin_status",id:item.id,is_active:!item.is_active},adminToken);await loadAdminRows();adminStatus("स्थिति अपडेट हो गई।","ok")}catch(e){adminStatus(e.message,"error")}};action.appendChild(btn);tr.append(name,status,action);body.appendChild(tr)});if(!(data.designations||[]).length)body.innerHTML='<tr><td colspan="3">अभी कोई Designation नहीं है। ऊपर से पहली Designation जोड़ें।</td></tr>'}
+ function adminStatus(t,type){const el=document.getElementById("khAdminStatus");el.textContent=t;el.className="kh-auth-message "+(type||"");el.style.display="block"}
+ document.addEventListener("DOMContentLoaded",async()=>{
+  document.body.insertAdjacentHTML("afterbegin",gateHtml());
   document.body.style.setProperty("visibility","visible","important");
- }catch(e){location.replace("login.html")}
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  await loadDesignations();
+  document.getElementById("khViewerTab").onclick=()=>{document.getElementById("khViewerTab").classList.add("active");document.getElementById("khAdminTab").classList.remove("active");document.getElementById("khViewerForm").style.display="block";document.getElementById("khAdminForm").style.display="none"};
+  document.getElementById("khAdminTab").onclick=()=>{document.getElementById("khAdminTab").classList.add("active");document.getElementById("khViewerTab").classList.remove("active");document.getElementById("khViewerForm").style.display="none";document.getElementById("khAdminForm").style.display="block"};
+  document.getElementById("khViewerLogin").onclick=async()=>{const designation=document.getElementById("khDesignation").value,password=document.getElementById("khViewerPassword").value;if(!designation||!password){message("khViewerMessage","Designation और Password दर्ज करें।","error");return}try{const data=await callFunction({action:"viewer_login",designation,password});const {error}=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});if(error)throw error;showDashboard()}catch(e){message("khViewerMessage",e.message,"error")}};
+  document.getElementById("khAdminLogin").onclick=async()=>{const email=document.getElementById("khAdminEmail").value.trim(),password=document.getElementById("khAdminPassword").value;if(!email||!password){message("khAdminMessage","Email और Password दर्ज करें।","error");return}try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error||!data.session)throw error||new Error("Admin Login असफल");adminToken=data.session.access_token;await callFunction({action:"admin_list"},adminToken);document.getElementById("khAuthGate").style.display="none";document.getElementById("khAdminPanel").style.display="block";await loadAdminRows()}catch(e){await client.auth.signOut();adminToken="";message("khAdminMessage",e.message||"Admin अनुमति नहीं मिली।","error")}};
+  document.getElementById("khSaveDesignation").onclick=async()=>{const designation=document.getElementById("khNewDesignation").value.trim(),password=document.getElementById("khNewPassword").value;if(!designation||password.length<10){adminStatus("Designation भरें और कम से कम 10 अक्षर का Password रखें।","error");return}try{await callFunction({action:"admin_save",designation,password},adminToken);document.getElementById("khNewDesignation").value="";document.getElementById("khNewPassword").value="";await loadAdminRows();await loadDesignations();adminStatus("Designation और Password सेव हो गए।","ok")}catch(e){adminStatus(e.message,"error")}};
+  document.getElementById("khAdminContinue").onclick=showDashboard;
+  document.getElementById("khAdminLogout").onclick=async()=>{await client.auth.signOut();adminToken="";location.reload()};
+ });
 })();
 </script>
 
