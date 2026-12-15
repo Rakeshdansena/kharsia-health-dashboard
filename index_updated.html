@@ -2010,6 +2010,11 @@ function loadGoogleSheet(gid){
    url
   );
 
+ // Dialysis data is refreshed from the live Google Sheet every 5 minutes
+ // while the report is open, so edits in the Sheet flow to the dashboard.
+ if(String(gid)==="781496964" && typeof query.setRefreshInterval==="function"){
+  query.setRefreshInterval(300);
+ }
 
  query.setQuery(
   "select *"
@@ -5097,11 +5102,15 @@ function renderDialysisTable(data){
   return v!=="" && v!=="-" && v!=="—" && v.toLowerCase()!=="null";
  }));
  const numeric=(v)=>{const n=Number(String(v||"").replace(/,/g,"").trim());return Number.isFinite(n)?n:0};
- const sessionTotal=filledRows.reduce((sum,row)=>sum+numeric(row[2]),0);
- const newCaseTotal=filledRows.reduce((sum,row)=>sum+numeric(row[4]),0);
+ const sessionRows=currentRows.filter(row=>String(row[2]||"").trim()!=="" && String(row[2]||"").trim()!=="-" && String(row[2]||"").trim()!=="—");
+ const newRows=currentRows.filter(row=>String(row[4]||"").trim()!=="" && String(row[4]||"").trim()!=="-" && String(row[4]||"").trim()!=="—");
+ const activeRows=currentRows.filter(row=>String(row[3]||"").trim()!=="" && String(row[3]||"").trim()!=="-" && String(row[3]||"").trim()!=="—");
+ const sessionTotal=sessionRows.reduce((sum,row)=>sum+numeric(row[2]),0);
+ const newCaseTotal=newRows.reduce((sum,row)=>sum+numeric(row[4]),0);
  const lastFilled=filledRows.length?filledRows[filledRows.length-1]:null;
- const lastMonth=lastFilled?String(lastFilled[1]||"").trim():"Sep 26";
- const latestActive=lastFilled?String(lastFilled[3]||"").trim():"";
+ const lastActive=activeRows.length?activeRows[activeRows.length-1]:null;
+ const lastMonth=lastFilled?String(lastFilled[1]||"").trim():"";
+ const latestActive=lastActive?String(lastActive[3]||"").trim():"";
  const target=1350;
  const achievementPct=target?((sessionTotal/target)*100).toFixed(2)+"%":"—";
  // Refresh both the progress table and KPI cards using data through the last filled month.
