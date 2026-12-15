@@ -1391,7 +1391,7 @@ body{
    </div>
    <div id="dialysisSummaryCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:14px;"></div>
    <div style="background:#fff;border:1px solid #dbe5ef;border-radius:14px;padding:14px;overflow:auto;margin-bottom:14px;">
-    <div style="font-size:18px;font-weight:900;color:#0f2d52;margin-bottom:10px;">प्रधानमंत्री राष्ट्रीय डायलिसिस की प्रगति की स्थिति (Apr. 26 to Sep 26)</div>
+    <div style="font-size:18px;font-weight:900;color:#0f2d52;margin-bottom:10px;">प्रधानमंत्री राष्ट्रीय डायलिसिस की प्रगति की स्थिति (Apr. 26 to Nov 26)</div>
     <table id="dialysisProgressTable" class="dialysis-table"><thead></thead><tbody></tbody></table>
    </div><div id="dialysisYearTables"></div>
   </div>
@@ -5092,12 +5092,32 @@ function renderDialysisTable(data){
  let currentRows=currentStart>=0?monthRows.slice(currentStart).map(x=>x.vals):monthRows.slice(-12).map(x=>x.vals);
  // Keep all 12 FY months, including future months whose data is still blank.
  // This ensures December 2026 to March 2027 remain visible before data entry.
- const sessionTotal=currentRows.reduce((sum,row)=>{
-  const n=Number(String(row[2]||"").replace(/,/g,"").trim());
-  return sum+(Number.isFinite(n)?n:0);
- },0);
+ const filledRows=currentRows.filter(row=>[2,3,4].some(i=>{
+  const v=String(row[i]||"").trim();
+  return v!=="" && v!=="-" && v!=="—" && v.toLowerCase()!=="null";
+ }));
+ const numeric=(v)=>{const n=Number(String(v||"").replace(/,/g,"").trim());return Number.isFinite(n)?n:0};
+ const sessionTotal=filledRows.reduce((sum,row)=>sum+numeric(row[2]),0);
+ const newCaseTotal=filledRows.reduce((sum,row)=>sum+numeric(row[4]),0);
+ const lastFilled=filledRows.length?filledRows[filledRows.length-1]:null;
+ const lastMonth=lastFilled?String(lastFilled[1]||"").trim():"Sep 26";
+ const latestActive=lastFilled?String(lastFilled[3]||"").trim():"";
+ const target=1350;
+ const achievementPct=target?((sessionTotal/target)*100).toFixed(2)+"%":"—";
+ // Refresh both the progress table and KPI cards using data through the last filled month.
+ summary=["CH Kharsia","3",String(target),String(sessionTotal),achievementPct,latestActive||"—"];
+ makeTable(progress,progressHeaders,[summary]);
+ cards.innerHTML="";
+ ["संस्था","डायलिसिस मशीनें","लक्ष्य सेशन","कुल उपलब्धि","उपलब्धि %","एक्टिव प्रकरण"].forEach((label,i)=>{
+  const card=document.createElement("div");card.className="dialysis-kpi";
+  const l=document.createElement("div");l.className="dialysis-kpi-label";l.textContent=label;
+  const v=document.createElement("div");v.className="dialysis-kpi-value";v.textContent=summary[i]||"—";
+  card.append(l,v);cards.appendChild(card);
+ });
+ const progressTitle=document.querySelector("#dialysisModule .dialysis-progress-title")||Array.from(document.querySelectorAll("#dialysisModule div")).find(el=>el.textContent.trim().startsWith("प्रधानमंत्री राष्ट्रीय डायलिसिस की प्रगति की स्थिति"));
+ if(progressTitle)progressTitle.textContent="प्रधानमंत्री राष्ट्रीय डायलिसिस की प्रगति की स्थिति (Apr. 26 to "+lastMonth+")";
  if(currentRows.length && !currentRows.some(row=>/^(total|योग|कुल)$/i.test(norm(row[1])))){
-  currentRows.push(["","कुल",String(sessionTotal),"","",""]);
+  currentRows.push(["","कुल",String(sessionTotal),"",String(newCaseTotal),""]);
  }
  const currentBox=document.createElement("div");currentBox.className="dialysis-year-card";
  const currentTitle=document.createElement("div");currentTitle.className="dialysis-year-title";currentTitle.textContent="प्रधानमंत्री राष्ट्रीय डायलिसिस कार्यक्रम — वर्तमान वित्तीय वर्ष 2026-27 (माहवार)";currentBox.appendChild(currentTitle);
@@ -5514,7 +5534,7 @@ function downloadExcel(){
  if(report.name==="Dialysis"){
   const wb=XLSX.utils.book_new();
   const p=document.getElementById("dialysisProgressTable");
-  const all=[["प्रधानमंत्री राष्ट्रीय डायलिसिस की प्रगति की स्थिति (Apr. 26 to Sep 26)"],...Array.from(p.querySelectorAll("tr")).map(tr=>Array.from(tr.cells).map(c=>c.innerText))];
+  const all=[["प्रधानमंत्री राष्ट्रीय डायलिसिस की प्रगति की स्थिति (Apr. 26 to Nov 26)"],...Array.from(p.querySelectorAll("tr")).map(tr=>Array.from(tr.cells).map(c=>c.innerText))];
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(all),"Progress");
   document.querySelectorAll("#dialysisYearTables .dialysis-year-card").forEach((box,i)=>{
    const title=box.querySelector(".dialysis-year-title")?.innerText||("FY "+(i+1));
