@@ -2569,7 +2569,17 @@ function parseRCHData(data){
   }
  }catch(e){}
 
- dateCandidates.sort((a,b)=>b.priority-a.priority);
+ // Prefer the report heading date, not an older date found elsewhere in the sheet.
+ dateCandidates.sort((a,b)=>{
+  if(b.priority!==a.priority) return b.priority-a.priority;
+  const toTime=value=>{
+   const parts=String(value||"").split("-");
+   if(parts.length!==3) return 0;
+   const day=Number(parts[0]),month=Number(parts[1]),year=Number(parts[2]);
+   return new Date(year,month-1,day).getTime()||0;
+  };
+  return toTime(b.date)-toTime(a.date);
+ });
  if(dateCandidates.length){
   asOnDate=dateCandidates[0].date;
  }
