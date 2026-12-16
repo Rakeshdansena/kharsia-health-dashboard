@@ -2126,9 +2126,12 @@ function loadGoogleSheet(gid){
     report.name==="RCH 2.0"
    ){
 
-    renderRCHTable(
-     currentData
-    );
+    fetchRCHHeadingDate().then(headingDate=>{
+     renderRCHTable(currentData,headingDate);
+    }).catch(error=>{
+     console.warn("RCH heading date fetch failed; using sheet data fallback:",error);
+     renderRCHTable(currentData);
+    });
 
    }
 
@@ -2530,14 +2533,37 @@ function makeRCHCell(
 
 
 /* =====================================================
+   READ RCH REPORT HEADING DATE DIRECTLY FROM CELL A1
+===================================================== */
+async function fetchRCHHeadingDate(){
+ const url="https://docs.google.com/spreadsheets/d/"+SPREADSHEET_ID+
+  "/gviz/tq?gid=1044088930&range=A1:K1&headers=0&tqx=out:json&_="+Date.now();
+ const response=await fetch(url,{cache:"no-store"});
+ if(!response.ok) throw new Error("RCH heading fetch failed");
+ const raw=await response.text();
+ const start=raw.indexOf("{"),end=raw.lastIndexOf("}");
+ if(start<0||end<=start) throw new Error("RCH heading response invalid");
+ const parsed=JSON.parse(raw.slice(start,end+1));
+ const table=parsed.table||{};
+ const parts=[];
+ (table.cols||[]).forEach(col=>parts.push(String(col.label||"")));
+ (table.rows||[]).forEach(row=>(row.c||[]).forEach(cell=>{
+  if(cell) parts.push(String(cell.f!=null?cell.f:(cell.v!=null?cell.v:"")));
+ }));
+ const heading=parts.join(" ");
+ const match=heading.match(/(\\d{1,2})[-\\/](\\d{1,2})[-\\/](\\d{4})/);
+ return match?match[1].padStart(2,"0")+"-"+match[2].padStart(2,"0")+"-"+match[3]:"";
+}
+
+/* =====================================================
    RCH DATA PARSER
 ===================================================== */
 
-function parseRCHData(data){
+function parseRCHData(data, headingDate=""){
 
  const facilityRows=[];
 
- let asOnDate = "";
+ let asOnDate = headingDate || "";
 
  /*
   * RCH heading/date is taken from the Google Sheet itself.
@@ -3508,12 +3534,14 @@ function buildRCHFacilityTable(
 ===================================================== */
 
 function renderRCHTable(
- data
+ data,
+ headingDate=""
 ){
 
  const parsed =
   parseRCHData(
-   data
+   data,
+   headingDate
   );
 
 
