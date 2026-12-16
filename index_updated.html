@@ -2073,10 +2073,10 @@ function loadGoogleSheet(gid){
    url
   );
 
- // Dialysis data is refreshed from the live Google Sheet every 5 minutes
- // while the report is open, so edits in the Sheet flow to the dashboard.
- if(String(gid)==="781496964" && typeof query.setRefreshInterval==="function"){
-  query.setRefreshInterval(300);
+ // Refresh every open Google-Sheet report automatically.
+ // Interval is in seconds; changes usually appear within about one minute.
+ if(typeof query.setRefreshInterval==="function"){
+  query.setRefreshInterval(60);
  }
 
  query.setQuery(
