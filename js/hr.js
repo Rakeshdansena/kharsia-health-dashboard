@@ -141,7 +141,7 @@
         <div class="hr-count" id="hrCount"></div>
       </div>`;
     document.getElementById('hrUpdated').textContent = hrLastUpdated
-      ? 'Last Updated: ' + hrLastUpdated.toLocaleString('en-IN') + ' · Auto refresh every 5 minutes'
+      ? 'Last Updated: ' + hrLastUpdated.toLocaleString('en-IN') + ' · Auto refresh every 30 seconds'
       : 'Google Sheet से डेटा प्राप्त किया गया।';
     ['hrSearch','hrFacilityFilter','hrPostFilter','hrTypeFilter','hrJobFilter'].forEach(id => {
       document.getElementById(id).addEventListener(id === 'hrSearch' ? 'input' : 'change', filterTable);
